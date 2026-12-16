@@ -222,8 +222,10 @@ flowchart TD
 | 캡처나 글로 분석 · 다른 곳에서 본 후기 더하기 | 글로 분석한 결과 |
 |:---:|:---:|
 | <img src="images/12_manual_input.png" width="430" alt="상세페이지 내용을 붙여넣은 화면"><br/><img src="images/14_add_reviews.png" width="430" alt="후기와 사진을 더하는 화면"> | <img src="images/13_manual_claim.png" width="430" alt="도톰하다는 광고와 두께감 얇음 표기의 모순을 찾은 화면"> |
-| **AI가 원단 사진에서 본 모습** | |
-| <img src="images/08_fabric.png" width="430" alt="원단 확대 사진과 눈에 보이는 특징 설명 화면"> | |
+
+| AI가 원단 사진에서 본 모습 |
+|:---:|
+| <img src="images/08_fabric.png" width="600" alt="원단 확대 사진과 눈에 보이는 특징 설명 화면"> |
 
 <sub>화면 속 상품 정보와 사진의 권리는 각 판매자와 작성자에게 있으며, 수업 과제의 실행 예시로만 사용했습니다. 글로 분석한 화면의 문구는 직접 만든 예시입니다.</sub>
 
