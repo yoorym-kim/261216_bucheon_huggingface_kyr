@@ -44,14 +44,14 @@ def _info(text: str) -> str:
 
 def intro() -> None:
     """분석 전 첫 화면: 이 서비스가 하는 일을 예시 하나로 보여준다."""
-    steps = [("읽기", "상세페이지의 글과 이미지에서 광고 문구와 혼용률을 찾아요."),
-             ("맞춰보기", "소재 특성, 상품 정보, 구매 후기를 문구마다 비교해요."),
-             ("비교하기", "판매자 사진과 구매자 사진에서 옷만 오려 색을 비교해요.")]
-    cards = "".join(f"<li><b>{t}</b>{d}</li>" for t, d in steps)
+    steps = [("read", "읽기", "상세페이지의 글과 이미지에서 광고 문구와 혼용률을 찾아요."),
+             ("match", "맞춰보기", "소재 특성, 상품 정보, 구매 후기를 문구마다 비교해요."),
+             ("compare", "비교하기", "판매자 사진과 구매자 사진에서 옷만 오려 색을 비교해요.")]
+    cards = "".join(f'<li class="{icon}"><b>{t}</b>{d}</li>' for icon, t, d in steps)
     st.html(
         '<section class="cm-intro"><div class="say"><small>판매자의 말</small><q>보풀 걱정 없는 프리미엄 니트</q></div>'
         '<div class="real"><small>구매자의 말 <span>★★★★★</span></small><q>한 번 입었는데 보풀이 생겼어요</q></div>'
-        '<p>별점 뒤에 숨은 차이를 찾아 근거와 함께 보여드려요. <small>(이해를 돕기 위한 예시)</small></p></section>'
+        '</section><p class="cm-note">별점 뒤에 숨은 차이를 찾아 근거와 함께 보여드려요. (이해를 돕기 위한 예시)</p>'
         f'<ul class="cm-steps">{cards}</ul>'
     )
 

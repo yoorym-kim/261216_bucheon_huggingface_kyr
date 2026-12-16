@@ -8,6 +8,7 @@ from collect import CollectError, Product, from_input, from_url, split_reviews
 from hf import AIError
 from report import run
 
+ICON = ":material/search_insights:"
 IMAGES = ["jpg", "jpeg", "png", "webp"]
 # 이름, 볼 수 있는 내용, 주소
 EXAMPLES = [
@@ -36,7 +37,7 @@ def load(url: str) -> Product:
 
 def start(make, photos=(), extracted=None) -> None:
     """수집부터 리포트까지 실행하고 결과를 저장한다."""
-    with st.status("상품 정보를 모으고 있어요.", expanded=True) as status:
+    with st.container(key="progress"), st.status("상품 정보를 모으고 있어요.", expanded=True) as status:
         try:
             product = make()
             st.session_state.report = run(product, [f.getvalue() for f in photos], st.write, extracted)
@@ -56,9 +57,9 @@ def close_examples() -> None:
 by_url, by_hand = st.tabs(["상품 주소로 분석", "캡처나 글로 분석"])
 with by_url:
     with st.container(key="url_box"):
-        url = st.text_input("상품 상세페이지 주소", placeholder="https://", help=SUPPORT)
-    with st.container(key="go_box_url", horizontal_alignment="center"):
-        go_url = st.button("분석하기", type="primary", key="go_url", width=420)
+        left, right = st.columns([4, 1], gap="small", vertical_alignment="bottom")
+        url = left.text_input("상품 상세페이지 주소", placeholder="https://", help=SUPPORT)
+        go_url = right.button("분석하기", type="primary", key="go_url", icon=ICON, width="stretch")
     picked = None
     with st.container(key="examples"), st.expander("예시 상품으로 먼저 보기", key="examples_open", on_change="rerun"):
         for column, (name, about, link) in zip(st.columns(3), EXAMPLES):
@@ -69,7 +70,7 @@ with by_hand:
     files = st.file_uploader("상세페이지 캡처", IMAGES, accept_multiple_files=True)
     text = st.text_area("상세페이지 내용", placeholder="광고 문구, 소재, 세탁 방법 등을 붙여넣어 주세요.", height=140)
     with st.container(key="go_box_hand", horizontal_alignment="center"):
-        go_hand = st.button("분석하기", type="primary", key="go_hand", width=420)
+        go_hand = st.button("분석하기", type="primary", key="go_hand", icon=ICON, width=420)
 
 progress = st.container()
 if picked or go_url or go_hand:

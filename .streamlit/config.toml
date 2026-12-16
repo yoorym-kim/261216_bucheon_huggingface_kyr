@@ -1,4 +1,5 @@
 [theme]
+font = "'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif"
 base = "light"
 primaryColor = "#2F5D45"
 backgroundColor = "#F6F8F5"
