@@ -62,9 +62,11 @@ def test_stretch_needs_little_spandex(link):
 def test_facts(link):
     claims = [("두께·보온", "도톰한 원단")]
     link.append({"topic": "두께·보온", "fact": "F1", "relation": "contradicts"})
-    assert verify.verify(made(claims, facts=[("두께·비침 표", "두께감: 얇음")]))[0].verdict == verify.CONFLICT
+    assert verify.verify(made(claims, facts=[("원단 특성", "두께감: 얇음")]))[0].verdict == verify.CONFLICT
     link[0] = {"topic": "두께·보온", "fact": "F1", "relation": "supports"}
     assert verify.verify(made(claims, facts=[("시험·인증", "보온율 80% 시험 완료")]))[0].verdict == verify.CONFIRMED
+    link[0] = {"topic": "두께·보온", "fact": "두께감: 얇음", "relation": "contradicts"}  # 번호 대신 문장
+    assert verify.verify(made(claims, facts=[("원단 특성", "두께감: 얇음")]))[0].verdict == verify.CONFLICT
     link[0] = {"topic": "두께·보온", "fact": "F9", "relation": "supports"}  # 없는 번호
     assert verify.verify(made(claims, facts=[("가공", "기모 가공")]))[0].verdict == verify.UNKNOWN
 
@@ -82,6 +84,13 @@ def test_reviews_need_repetition(link):
     r = verify.verify(ex, {"보풀": {"-": voice(2)}})[0]
     assert r.verdict == verify.CONFLICT and "2개" in r.summary
     assert verify.verify(ex, {"보풀": {"+": voice(2)}})[0].verdict == verify.PARTIAL
+
+
+def test_few_complaints_among_many_are_not_conflict(link):
+    ex = made([("촉감", "부드러운")], [("면", 100)])
+    assert verify.verify(ex, {"촉감": {"+": voice(20), "-": voice(2)}})[0].verdict == verify.PARTIAL
+    r = verify.verify(ex, {"촉감": {"+": voice(5), "-": voice(2)}})[0]
+    assert r.verdict == verify.CONFLICT and "2개" in r.summary and "5개" in r.summary  # 양쪽 모두 알린다
 
 
 def test_lining_is_not_main_material():
