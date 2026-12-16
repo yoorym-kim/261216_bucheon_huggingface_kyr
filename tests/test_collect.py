@@ -102,3 +102,12 @@ def test_detail_area_comes_first_and_body_is_kept():
     p = parse_page(page.encode(), "https://shop.example/1")
     assert p.text.startswith("구김이 적은") and "메뉴" in p.text
     assert p.image_urls == ["https://shop.example/a.jpg"]
+
+
+def test_cafe24_summary_is_read():
+    page = """<meta property="og:type" content="product"><meta property="og:title" content="슬랙스">
+    <p>메뉴</p><div class="infoArea"><div class="xans-product-additional">구김이 적고</div></div>
+    <div id="prdDetail">상세<img src="/a.jpg"></div>"""
+    p = parse_page(page.encode(), "https://shop.example/1")
+    assert p.text == "구김이 적고\n상세"
+    assert p.image_urls == ["https://shop.example/a.jpg"]

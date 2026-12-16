@@ -309,8 +309,8 @@ def parse_page(body: bytes, url: str) -> Product:
 
     if host == "29cm.co.kr":
         areas = [_read_29cm(body.decode("utf-8", "replace"), p)]
-    elif detail := soup.select_one("#prdDetail"):  # 카페24 기본 상세 설명 영역
-        areas = [detail]
+    elif soup.select_one("#prdDetail"):  # 카페24: 상품명 옆 요약 + 상세 설명 영역
+        areas = soup.select(".infoArea .xans-product-additional, #prdDetail")
     else:  # 상세 영역을 먼저 읽고, 빠진 내용이 없도록 본문을 이어서 읽는다
         areas = soup.select(".xans-product-additional, .product-detail, .detail_cont")
         areas.append(soup.select_one("main") or soup.body or soup)
