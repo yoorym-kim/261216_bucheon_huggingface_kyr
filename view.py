@@ -11,7 +11,7 @@ from verify import CONFIRMED, CONFLICT, LACKING, PARTIAL, UNKNOWN, main_material
 STYLE = Path(__file__).parent / "style.css"
 CLASS = {CONFIRMED: "ok", PARTIAL: "some", LACKING: "lack", CONFLICT: "clash", UNKNOWN: "unknown"}
 EFFECT = {"+": "뒷받침", "-": "반대", "0": "참고"}
-FIBER_COLORS = ["#1E6B4A", "#5B9A7D", "#A9CDBB", "#D9B36C", "#C98E6B", "#9AA6A0"]
+FIBER_COLORS = ["#2F5D45", "#7FA58C", "#C3D3C6", "#16201B", "#8A9A90", "#DDE5DD"]
 SHOWN = 2  # 한 카드에 보여줄 반대·일치 후기 수 (각각)
 
 
@@ -28,11 +28,19 @@ def _text(value) -> str:
 
 
 def header() -> None:
+    # 오른쪽 판은 폰이 지키는 퀸에게 구석의 킹이 잡힌 체크메이트 장면이다
+    pieces = "".join(f'<span class="{c}">{p}\ufe0e</span>' for c, p in
+                     (("king", "♚"), ("queen", "♛"), ("rook", "♜"), ("pawn", "♟")))
     st.html(
-        '<header class="cm-head">'
-        '<h1>CHECKMATE <span aria-hidden="true">♟</span></h1>'
-        "<p>좋다는 말은 누구나 하니까, 진짜 근거를 확인하세요.</p></header>"
+        '<header class="cm-head"><div><h1>CHECKMATE</h1>'
+        "<p>좋다는 말은 누구나 하니까,<br>진짜 근거를 확인하세요.</p></div>"
+        f'<div class="cm-board" aria-hidden="true">{pieces}</div></header>'
     )
+
+
+def _info(text: str) -> str:
+    """누르면 펼쳐지는 작은 안내 버튼."""
+    return f'<details class="cm-info"><summary aria-label="안내 보기">i</summary><span>{_text(text)}</span></details>'
 
 
 def intro() -> None:
@@ -44,14 +52,14 @@ def intro() -> None:
     st.html(
         '<section class="cm-intro"><div class="say"><small>판매자의 말</small><q>보풀 걱정 없는 프리미엄 니트</q></div>'
         '<div class="real"><small>구매자의 말 <span>★★★★★</span></small><q>한 번 입었는데 보풀이 생겼어요</q></div>'
-        '<p>이해를 돕기 위한 예시예요. 별점 뒤에 숨은 차이를 찾아 근거와 함께 보여드려요.</p></section>'
+        '<p>별점 뒤에 숨은 차이를 찾아 근거와 함께 보여드려요. <small>(이해를 돕기 위한 예시)</small></p></section>'
         f'<ul class="cm-steps">{cards}</ul>'
     )
 
 
-def _section(title: str, note: str = "") -> None:
+def _section(title: str, note: str = "", info: str = "") -> None:
     extra = f"<p>{_text(note)}</p>" if note else ""
-    st.html(f'<div class="cm-section"><h2>{_text(title)}</h2>{extra}</div>')
+    st.html(f'<div class="cm-section"><h2>{_text(title)}{_info(info) if info else ""}</h2>{extra}</div>')
 
 
 def _product(r: Report) -> None:
@@ -118,7 +126,7 @@ def _evidence(rows: list[dict]) -> str:
 
 
 def _claims(r: Report) -> None:
-    _section("광고 문구 검증", "정보가 부족하다는 것은 광고가 거짓이라는 뜻이 아니에요.")
+    _section("광고 문구 검증", info="정보가 부족하다는 것은 광고가 거짓이라는 뜻이 아니에요.")
     if not r.results:
         st.info("품질을 내세운 광고 문구를 찾지 못했어요. 아래에서 소재와 후기 내용을 확인해 보세요.")
         return
@@ -136,7 +144,8 @@ def _claims(r: Report) -> None:
             st.html(
                 f'<article><div class="cm-top"><h3>{_text(x.topic)}</h3>'
                 f'<strong class="cm-badge {CLASS[x.verdict]}">{x.verdict}</strong></div>'
-                f"{quotes}<p>{_text(x.summary)}</p>{_evidence(others + shown)}{more}</article>"
+                f'{quotes}<div class="cm-sum">{_text(x.summary)}{_info(x.caution)}</div>'
+                f"{_evidence(others + shown)}{more}</article>"
             )
             tiles = {q["section"]: r.extracted.section(q["section"]).image for q in x.quotes}
             tiles = [t for t in tiles.values() if t]
@@ -154,7 +163,7 @@ def _reviews(r: Report) -> None:
         scope += f" 판매처에 표시된 전체 후기는 {total}개예요."
     _section("구매 후기", scope if v.count else "")
     if not v.count:
-        st.info("분석한 후기가 없어요. 위의 ‘후기 추가하기’에 후기를 붙여넣으면 광고와 비교해 드려요.")
+        st.info("이 쇼핑몰에서는 후기를 자동으로 가져올 수 없어요. 맨 아래 부가 기능에 후기를 붙여넣으면 광고와 비교해 드려요.")
         return
     if v.hidden:
         cards = "".join(
@@ -184,7 +193,7 @@ def _photos(r: Report) -> None:
     ph = r.photos
     if not ph.seller or not ph.buyers:
         return
-    _section("판매자 사진과 구매자 사진", ph.summary)
+    _section("판매자 사진과 구매자 사진", ph.summary, "조명과 카메라에 따라 색이 달라질 수 있어 참고용이에요.")
 
     def figure(photo, title, note):
         color = "#%02x%02x%02x" % photo.rgb
@@ -204,7 +213,7 @@ def _looks(r: Report) -> None:
     looks = r.extracted.looks
     if not looks:
         return
-    _section("AI가 원단 사진에서 본 모습", "사진에 보이는 것만 적었어요. 촉감이나 성능을 확인한 결과는 아니에요.")
+    _section("AI가 원단 사진에서 본 모습", info="사진에 보이는 것만 적었어요. 촉감이나 성능을 확인한 결과는 아니에요.")
     cards = "".join(
         f'<figure><img src="{_uri(r.extracted.section(x["section"]).image)}" alt="원단 확대 사진">'
         f'<figcaption>{_text(x["text"])}</figcaption></figure>' for x in looks
