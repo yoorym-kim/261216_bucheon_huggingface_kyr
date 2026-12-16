@@ -1,10 +1,10 @@
 [theme]
 font = "'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif"
 base = "light"
-primaryColor = "#2F5D45"
-backgroundColor = "#F6F8F5"
+primaryColor = "#34336B"
+backgroundColor = "#F8F8FB"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#16201B"
+textColor = "#15162E"
 
 [server]
 maxUploadSize = 20

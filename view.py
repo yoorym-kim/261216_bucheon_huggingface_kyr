@@ -10,7 +10,7 @@ from verify import CONFIRMED, CONFLICT, LACKING, PARTIAL, UNKNOWN, main_material
 
 STYLE = Path(__file__).parent / "style.css"
 CLASS = {CONFIRMED: "ok", PARTIAL: "some", LACKING: "lack", CONFLICT: "clash", UNKNOWN: "unknown"}
-FIBER_COLORS = ["#2F5D45", "#7FA58C", "#C3D3C6", "#16201B", "#8A9A90", "#DDE5DD"]
+FIBER_COLORS = ["#34336B", "#8280B8", "#C8C7E0", "#15162E", "#9596AC", "#E1E0EE"]
 SHOWN = 3  # 반대와 뒷받침 칸에 각각 보여줄 근거 수
 
 
