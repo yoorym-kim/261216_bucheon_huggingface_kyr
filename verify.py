@@ -39,6 +39,7 @@ class Result:
     quotes: list[dict]  # 광고 문구 {"quote", "section"}
     verdict: str = UNKNOWN
     summary: str = ""
+    caution: str = ""  # 결과를 읽을 때의 유의점. 화면에서는 안내 버튼 안에 넣는다
     # 근거 {"kind": 상품 정보|소재 특성|구매 후기, "effect": +|-|0, "text", "source", "section"}
     evidence: list[dict] = field(default_factory=list)
     ask: str = ""
@@ -76,7 +77,7 @@ def _fiber_evidence(topic: str, ex: Extracted) -> tuple[list[dict], bool]:
             "kind": "소재 특성",
             "effect": trait["lean"],
             "text": f"{label}: {trait['note']}",
-            "source": "소재에 대한 일반 지식 (이 상품에서 확인한 성능이 아님)",
+            "source": "소재 일반 지식",
             "section": material["section"],
         })
         if trait["lean"] == "+":
@@ -176,7 +177,8 @@ def judge(facts: list[dict], fiber_ok: bool, has_material: bool, agree: int, dis
     return LACKING
 
 
-def _summary(r: Result, agree: int, disagree: int) -> str:
+def _summary(r: Result, agree: int, disagree: int) -> tuple[str, str]:
+    """결과 설명과 유의점."""
     topic = r.topic
     factors = KNOWLEDGE["topics"][topic]["factors"]
     info = [e for e in r.evidence if e["kind"] == "상품 정보"]
@@ -187,9 +189,9 @@ def _summary(r: Result, agree: int, disagree: int) -> str:
         if _split(agree, disagree):
             same = f", 일치하는 후기가 {agree}개" if agree else ""
             parts.append(f"광고와 다른 경험을 적은 후기가 {disagree}개{same} 있어요.")
-        return " ".join(parts) + " 상품의 성능을 확정하는 결과는 아니에요."
+        return " ".join(parts), "구매자의 경험을 모은 것으로, 상품의 성능을 확정하는 결과는 아니에요."
     if r.verdict == CONFIRMED:
-        return "광고를 뒷받침하는 시험·인증 정보가 적혀 있어요. 원본 성적서까지 확인한 것은 아니에요."
+        return "광고를 뒷받침하는 시험·인증 정보가 적혀 있어요.", "원본 성적서까지 확인한 것은 아니에요."
     if r.verdict == PARTIAL:
         why = []
         if info:
@@ -198,10 +200,13 @@ def _summary(r: Result, agree: int, disagree: int) -> str:
             why.append("유리한 소재 특성")
         if agree >= REPEATED:
             why.append(f"일치하는 후기 {agree}개")
-        return f"확인한 근거: {', '.join(why)}. 시험 자료가 없어 광고 전체를 입증하지는 못해요. {factors}에 따라 달라질 수 있어요."
+        return (
+            f"확인한 근거: {', '.join(why)}. 시험 자료는 없어요.",
+            f"소재 특성은 일반 지식이며 이 상품에서 확인한 성능이 아니에요. {factors}에 따라 달라질 수 있어요.",
+        )
     if r.verdict == UNKNOWN:
-        return "혼용률과 관련 정보를 확인하지 못해 검증할 수 없어요. 광고가 거짓이라는 뜻은 아니에요."
-    return f"광고를 뒷받침할 자료를 찾지 못했어요. 거짓이라는 뜻은 아니며, {factors}에 따라 달라질 수 있어요."
+        return "혼용률과 관련 정보를 확인하지 못해 검증할 수 없어요.", "광고가 거짓이라는 뜻은 아니에요."
+    return "광고를 뒷받침할 자료를 찾지 못했어요.", f"광고가 거짓이라는 뜻은 아니에요. {factors}에 따라 달라질 수 있어요."
 
 
 def verify(ex: Extracted, reviews: dict[str, dict] | None = None) -> list[Result]:
@@ -221,7 +226,7 @@ def verify(ex: Extracted, reviews: dict[str, dict] | None = None) -> list[Result
         r = Result(topic, quotes, ask=KNOWLEDGE["topics"][topic]["ask"])
         r.evidence = linked[topic] + fibers + bad + good
         r.verdict = judge(linked[topic], fiber_ok, bool(main_material(ex)), len(good), len(bad))
-        r.summary = _summary(r, len(good), len(bad))
+        r.summary, r.caution = _summary(r, len(good), len(bad))
         results.append(r)
     order = [CONFLICT, LACKING, UNKNOWN, PARTIAL, CONFIRMED]  # 확인이 필요한 것부터
     return sorted(results, key=lambda r: order.index(r.verdict))

@@ -152,7 +152,7 @@ def _summary(buyers: list[Photo]) -> str:
     light = [b.light for b in buyers]
     if total > 1 and (all(v < -8 for v in light) or all(v > 8 for v in light)):
         text += f" 모든 구매자 사진이 판매자 사진보다 {'어두워요' if light[0] < 0 else '밝아요'}."
-    return text + " 조명과 카메라에 따라 달라질 수 있어 참고용이에요."
+    return text
 
 
 def compare(seller: bytes, buyers: list[bytes], hint: str = "") -> PhotoReport:

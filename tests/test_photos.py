@@ -41,7 +41,7 @@ def test_compare(ai):
     r = photos.compare(photo((90, 90, 90)), [photo((95, 95, 95)), photo((100, 90, 78)), photo((0, 0, 200))])
     assert [b.level for b in r.buyers] == ["비슷함", "조금 다름"]
     assert "다른 색상 옵션" in r.notes[0]
-    assert "참고용" in r.summary
+    assert "2장 중 1장" in r.summary
 
 
 def test_only_clothes_remain(ai):

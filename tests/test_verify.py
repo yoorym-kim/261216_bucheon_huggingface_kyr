@@ -47,7 +47,7 @@ def test_material_only_never_confirms(link):
 
 def test_bad_material_is_not_conflict(link):
     r = verify.verify(made([("보풀", "보풀 걱정 없는")], [("아크릴", 100)]))[0]
-    assert r.verdict == verify.LACKING and "거짓이라는 뜻은 아니" in r.summary
+    assert r.verdict == verify.LACKING and "거짓이라는 뜻은 아니" in r.caution
 
 
 def test_unknown_without_any_info(link):
