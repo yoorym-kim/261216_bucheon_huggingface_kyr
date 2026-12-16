@@ -4,3 +4,4 @@ streamlit
 requests
 beautifulsoup4
 pillow
+numpy
