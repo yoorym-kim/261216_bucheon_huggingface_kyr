@@ -1,4 +1,4 @@
-# ♟️ CHECKMATE (261216_bucheon_huggingface_kyr)
+# ♟️ CHECKMATE
 
 > **"좋다는 말은 누구나 하니까, 진짜 근거를 확인하세요."**
 
