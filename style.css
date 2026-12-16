@@ -46,7 +46,7 @@
 .st-key-url_box button p { font-size:1.05rem; font-weight:700; }
 [class*="st-key-go_box"] button { min-height:3.5rem; border-radius:4px; }
 [class*="st-key-go_box"] button p { font-size:1.15rem; font-weight:700; }
-.st-key-examples { margin-top:1.2rem; }
+.st-key-examples { margin-top:1.6rem; padding-top:2.4rem; border-top:1px solid var(--line); }
 .st-key-progress details { border-radius:4px; background:#fff; }
 .st-key-progress [data-testid="stExpanderDetails"] { padding-top:.8rem; padding-bottom:1rem; }
 .st-key-progress [data-testid="stExpanderDetails"] [data-testid="stMarkdownContainer"] { margin-bottom:0; }
