@@ -15,14 +15,7 @@
 
 ### ☘️ Tech Stack
 
-<img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white" alt="Python">
-<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white" alt="Streamlit">
-<img src="https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="Hugging Face">
-<img src="https://img.shields.io/badge/BeautifulSoup-34336B?style=flat&logoColor=white" alt="BeautifulSoup"><br/>
-<img src="https://img.shields.io/badge/Qwen4-615CED?style=flat&logo=qwen&logoColor=white" alt="Qwen">
-<img src="https://img.shields.io/badge/Gemma_4-4285F4?style=flat&logo=google&logoColor=white" alt="Gemma">
-<img src="https://img.shields.io/badge/SegFormer-76B900?style=flat&logo=nvidia&logoColor=white" alt="SegFormer">
-<img src="https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=claude&logoColor=white" alt="Claude Code">
+<p><img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white" alt="Python"> <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white" alt="Streamlit"> <img src="https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="Hugging Face"> <img src="https://img.shields.io/badge/BeautifulSoup-34336B?style=flat&logoColor=white" alt="BeautifulSoup"><br/><img src="https://img.shields.io/badge/Qwen4-615CED?style=flat&logo=qwen&logoColor=white" alt="Qwen"> <img src="https://img.shields.io/badge/Gemma_4-4285F4?style=flat&logo=google&logoColor=white" alt="Gemma"> <img src="https://img.shields.io/badge/SegFormer-76B900?style=flat&logo=nvidia&logoColor=white" alt="SegFormer"> <img src="https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=claude&logoColor=white" alt="Claude Code"></p>
 
 ## 기능
 
@@ -117,58 +110,39 @@ streamlit run app.py
 
 ```mermaid
 flowchart TD
-    subgraph IN[입력]
-        A1[상품 주소]
-        A2[예시 상품 고르기]
-        A3[캡처 · 글 붙여넣기]
-    end
-
-    A1 --> B{수집이 허용된 페이지?}
-    A2 --> B
-    B -- 아니오 --> N[캡처나 글로 분석 안내]
-    N -.-> A3
+    A[상품 주소 입력<br/>또는 예시 상품 고르기] --> B{수집이 허용된<br/>페이지?}
+    B -- 아니오 --> M[상세페이지 캡처나<br/>글 붙여넣기]
     B -- 예 --> C[상품 정보 · 이미지 · 후기 수집]
 
-    subgraph AN[동시에 분석]
-        D[광고 문구와 혼용률 찾기<br/>원단 사진 관찰<br/>Qwen4]
-        E[후기를 불만과 만족으로 분류<br/>Qwen4]
-        F[사진에서 옷만 오려 색 비교<br/>SegFormer + 코드]
-    end
-
+    M --> D[광고 문구와 혼용률 찾기<br/>Qwen4]
     C --> D
-    C --> E
-    C --> F
-    A3 --> D
+    C --> E[후기를 불만과 만족으로<br/>분류 · Qwen4]
+    C --> F[사진에서 옷만 오려 색 비교<br/>SegFormer + 코드]
+    X([다른 곳에서 본<br/>후기 · 사진 더하기]) -.-> E
+    X -.-> F
 
-    D --> G[광고 문구와 상품 정보 연결<br/>Qwen4]
-    K[(소재 일반 지식)] --> H
-    G --> H[5단계 판정<br/>코드 규칙]
-    E --> H
+    D --> L[원단 사진 관찰]
+    D --> G[소재 · 상품 정보 · 후기와<br/>맞춰 5단계 판정<br/>코드 규칙]
+    E --> G
+    E --> H[별점 뒤에 숨은 불만]
+    F --> I[판매자 · 구매자 사진 비교]
 
-    subgraph OUT[분석 리포트]
-        R1[상품 정보와 요약]
-        R2[광고 문구 검증]
-        R3[별점 뒤에 숨은 불만]
-        R4[판매자 · 구매자 사진 비교]
-        R5[원단 사진에서 본 모습]
-        R6[구매 전 확인 목록]
-    end
+    L --> R[[분석 리포트]]
+    G --> R
+    H --> R
+    I --> R
 
-    D --> R1
-    H --> R2
-    H --> R6
-    E --> R3
-    F --> R4
-    D --> R5
+    R -.-> Y1([광고 문구가 적힌<br/>원본 이미지 보기])
+    R -.-> Y2([후기 문장<br/>모두 보기])
+    R -.-> Y3([구매 전<br/>확인 목록])
 
-    R2 -. 펼쳐 보기 .-> X1[문구가 적힌 원본 이미지]
-    R3 -. 펼쳐 보기 .-> X2[후기 문장 모두 보기]
-    OUT -. 부가 기능 .-> X3[다른 곳에서 본 후기 · 사진 더하기]
-    X3 -. 다시 분석 .-> E
-    X3 -. 다시 분석 .-> F
+    classDef extra fill:#F8F8FB,stroke:#8280B8,stroke-dasharray:4 3,color:#34336B
+    classDef report fill:#34336B,stroke:#15162E,color:#fff
+    class X,Y1,Y2,Y3 extra
+    class R report
 ```
 
-<sub>Qwen4가 응답하지 않으면 예비 모델 Gemma 4가 대신 답합니다.</sub>
+<sub>점선은 부가 기능입니다. Qwen4가 응답하지 않으면 예비 모델 Gemma 4가 대신 답합니다.</sub>
 
 ## 실행 화면
 
