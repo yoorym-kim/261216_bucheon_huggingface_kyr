@@ -32,8 +32,16 @@ def _seller_photo(p: Product) -> bytes:
     return p.images[0] if p.images else b""
 
 
-def run(p: Product, buyer_photos: list[bytes] = (), step: Callable[[str], None] = print) -> Report:
-    """수집한 상품을 분석한다. 후기나 사진 분석이 실패해도 나머지 결과는 보여준다."""
+def run(
+    p: Product,
+    buyer_photos: list[bytes] = (),
+    step: Callable[[str], None] = print,
+    extracted: Extracted | None = None,
+) -> Report:
+    """수집한 상품을 분석한다. 후기나 사진 분석이 실패해도 나머지 결과는 보여준다.
+
+    후기를 더해 다시 분석할 때는 앞서 찾은 extracted를 넘겨 이미지를 또 읽지 않는다.
+    """
     notes = list(p.notes)
     uploaded = [img for b in buyer_photos if (img := collect.load_image(b))]
 
@@ -41,12 +49,13 @@ def run(p: Product, buyer_photos: list[bytes] = (), step: Callable[[str], None] 
         buyers = uploaded + collect.review_photos(p)
         return compare(_seller_photo(p), buyers, f"{p.category} {p.name}") if buyers else PhotoReport()
 
-    step("상세 이미지와 설명에서 광고 문구를 찾고 있어요.")
+    if not extracted:
+        step("상세 이미지와 설명에서 광고 문구를 찾고 있어요.")
     with ThreadPoolExecutor(3) as pool:
-        extracting = pool.submit(extract, p)
+        extracting = None if extracted else pool.submit(extract, p)
         reading = pool.submit(analyze, p.reviews)
         comparing = pool.submit(read_photos)
-        extracted = extracting.result()
+        extracted = extracted or extracting.result()
         step("구매 후기와 사진을 살펴보고 있어요.")
         try:
             reviews = reading.result()

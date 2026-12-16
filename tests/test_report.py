@@ -18,6 +18,8 @@ def test_review_failure_keeps_the_rest(monkeypatch):
     r = report.run(p, step=lambda _: None)
     assert len(r.results) == 1 and r.reviews.count == 0
     assert any("후기 실패" in n for n in r.notes)
+    monkeypatch.setattr(report, "extract", lambda p: 1 / 0)  # 다시 분석할 때는 부르지 않는다
+    assert report.run(p, step=lambda _: None, extracted=r.extracted).results
 
 
 def test_overview_and_checklist():
