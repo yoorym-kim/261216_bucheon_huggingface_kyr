@@ -91,13 +91,19 @@
 .stApp article blockquote small { display:block; font-weight:400; }
 .cm-sum { margin-top:.8rem; }
 .stApp article > p { margin-top:.8rem; }
-.stApp .cm-evidence { margin-top:.9rem; border-top:1px solid var(--line); }
-.cm-evidence li { display:grid; grid-template-columns:4rem 1fr; gap:.6rem; padding:.6rem 0; border-bottom:1px solid var(--line); font-size:.95rem; }
-.cm-evidence li:last-child { border-bottom:0; }
-.cm-evidence span { font-weight:700; font-size:.86rem; padding-top:.1rem; color:var(--sub); }
-.cm-evidence .plus span { color:var(--ok); } .cm-evidence .minus span { color:var(--clash); }
-.cm-evidence small { display:block; }
-.cm-more { color:var(--sub); font-size:.9rem; }
+.cm-versus { display:grid; grid-template-columns:1fr 1fr; margin-top:1rem; border:1px solid var(--line); border-radius:4px; overflow:hidden; }
+.cm-versus > div { padding:1rem 1.1rem; border-top:3px solid var(--clash); background:#FCF5F3; }
+.cm-versus > .plus { border-top-color:var(--ok); background:#F1F6F1; }
+.cm-versus h4 { font-size:.95rem; font-weight:700; color:var(--clash); }
+.cm-versus .plus h4 { color:var(--ok); }
+.cm-versus h4 b { margin-left:.4rem; font-variant-numeric:tabular-nums; }
+.cm-versus li { padding:.55rem 0; font-size:.95rem; border-bottom:1px solid #16201b14; }
+.cm-versus li:last-child { border-bottom:0; padding-bottom:0; }
+.cm-versus small { display:block; }
+.cm-versus .none { color:var(--sub); font-size:.86rem; }
+.cm-know { margin-top:.8rem; padding:.8rem 1.1rem; border:1px dashed #A9B6AE; border-radius:4px; color:var(--sub); }
+.cm-know h4 { font-size:.82rem; font-weight:700; color:var(--sub); }
+.cm-know li { font-size:.86rem; line-height:1.6; }
 
 .cm-hidden { background:var(--ink); border:0; }
 [data-testid="stHtml"] .cm-hidden h3 { color:#fff; font-size:1.15rem; }
@@ -126,6 +132,7 @@
 .cm-check li:last-child { border-bottom:0; }
 
 @media (max-width:640px) {
+  .cm-versus > div { padding:.8rem .7rem; }
   .cm-head { grid-template-columns:1fr; } .cm-head > div:first-child { padding:1.6rem 1.4rem; } .cm-head h1 { font-size:2.4rem; }
   .cm-board { height:180px; width:240px; }
   .cm-info span { left:auto; right:-60px; }

@@ -10,9 +10,8 @@ from verify import CONFIRMED, CONFLICT, LACKING, PARTIAL, UNKNOWN, main_material
 
 STYLE = Path(__file__).parent / "style.css"
 CLASS = {CONFIRMED: "ok", PARTIAL: "some", LACKING: "lack", CONFLICT: "clash", UNKNOWN: "unknown"}
-EFFECT = {"+": "뒷받침", "-": "반대", "0": "참고"}
 FIBER_COLORS = ["#2F5D45", "#7FA58C", "#C3D3C6", "#16201B", "#8A9A90", "#DDE5DD"]
-SHOWN = 2  # 한 카드에 보여줄 반대·일치 후기 수 (각각)
+SHOWN = 3  # 반대와 뒷받침 칸에 각각 보여줄 근거 수
 
 
 def style() -> None:
@@ -110,19 +109,31 @@ def _overview(r: Report) -> None:
     st.html(f'<section class="cm-overview">{columns}</section>')
 
 
-def _evidence(rows: list[dict]) -> str:
-    html = ""
-    for e in rows:
+def _side(tone: str, title: str, rows: list[dict], limit: int | None) -> str:
+    items = ""
+    for e in rows[:limit]:
         source = e["source"]
         if e["kind"] == "구매 후기":
-            star = f" · 별점 {e['rating']}점" if e.get("rating") else ""
-            source = f"구매 후기{star}"
-        tone = {"+": "plus", "-": "minus"}.get(e["effect"], "zero")
-        html += (
-            f'<li class="{tone}"><span>{EFFECT[e["effect"]]}</span>'
-            f"<div>{_text(e['text'])}<small>{_text(source)}</small></div></li>"
-        )
-    return f'<ul class="cm-evidence">{html}</ul>' if html else ""
+            source = "구매 후기" + (f" · 별점 {e['rating']}점" if e.get("rating") else "")
+        items += f"<li>{_text(e['text'])}<small>{_text(source)}</small></li>"
+    left = len(rows) - len(rows[:limit])
+    if left:
+        items += f'<li class="none">외 {left}개는 아래 ‘후기 문장 모두 보기’에 있어요.</li>'
+    items = items or '<li class="none">찾지 못했어요.</li>'
+    return f'<div class="{tone}"><h4>{title}<b>{len(rows)}</b></h4><ul>{items}</ul></div>'
+
+
+def _versus(minus: list[dict], plus: list[dict], titles: tuple[str, str], limit: int | None = None) -> str:
+    """왼쪽에는 반대, 오른쪽에는 뒷받침하는 근거를 나란히 놓는다."""
+    if not minus and not plus:
+        return ""
+    return f'<div class="cm-versus">{_side("minus", titles[0], minus, limit)}{_side("plus", titles[1], plus, limit)}</div>'
+
+
+def _knowledge(rows: list[dict]) -> str:
+    """이 상품에서 확인한 근거가 아닌 소재 일반 지식은 따로 묶는다."""
+    items = "".join(f"<li>{_text(e['text'])}</li>" for e in rows)
+    return f'<aside class="cm-know"><h4>소재 일반 지식</h4><ul>{items}</ul></aside>' if items else ""
 
 
 def _claims(r: Report) -> None:
@@ -131,11 +142,10 @@ def _claims(r: Report) -> None:
         st.info("품질을 내세운 광고 문구를 찾지 못했어요. 아래에서 소재와 후기 내용을 확인해 보세요.")
         return
     for x in r.results:
-        voices = [e for e in x.evidence if e["kind"] == "구매 후기"]
-        others = [e for e in x.evidence if e["kind"] != "구매 후기"]
-        shown = [e for mark in "-+" for e in [v for v in voices if v["effect"] == mark][:SHOWN]]
-        left = len(voices) - len(shown)
-        more = f'<p class="cm-more">관련 후기가 {left}개 더 있어요. 아래 ‘후기 문장 모두 보기’에서 볼 수 있어요.</p>' if left else ""
+        traits = [e for e in x.evidence if e["kind"] == "소재 특성"]
+        # 상품 정보에서 나온 근거를 후기보다 먼저 보여준다
+        found = sorted((e for e in x.evidence if e not in traits), key=lambda e: e["kind"] == "구매 후기")
+        minus, plus = ([e for e in found if e["effect"] == mark] for mark in "-+")
         quotes = "".join(
             f"<blockquote>“{_text(q['quote'])}”<small>{_text(r.extracted.section(q['section']).source)}</small></blockquote>"
             for q in x.quotes
@@ -145,7 +155,7 @@ def _claims(r: Report) -> None:
                 f'<article><div class="cm-top"><h3>{_text(x.topic)}</h3>'
                 f'<strong class="cm-badge {CLASS[x.verdict]}">{x.verdict}</strong></div>'
                 f'{quotes}<div class="cm-sum">{_text(x.summary)}{_info(x.caution)}</div>'
-                f"{_evidence(others + shown)}{more}</article>"
+                f"{_versus(minus, plus, ('반대', '뒷받침'), SHOWN)}{_knowledge(traits)}</article>"
             )
             tiles = {q["section"]: r.extracted.section(q["section"]).image for q in x.quotes}
             tiles = [t for t in tiles.values() if t]
@@ -186,7 +196,7 @@ def _reviews(r: Report) -> None:
     st.html(f'<section class="cm-card"><h3>후기에 나온 품질 이야기</h3>{rows}</section>')
     with st.expander("후기 문장 모두 보기"):
         for topic, x in v.topics.items():
-            st.html(f"<h4>{_text(topic)}</h4>{_evidence(x['-'] + x['+'])}")
+            st.html(f"<h4>{_text(topic)}</h4>{_versus(x['-'], x['+'], ('불만', '만족'))}")
 
 
 def _photos(r: Report) -> None:
