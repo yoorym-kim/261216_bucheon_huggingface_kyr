@@ -1,5 +1,6 @@
 import io
 
+import numpy as np
 import pytest
 from PIL import Image
 
@@ -47,6 +48,13 @@ def test_only_clothes_remain(ai):
     r = photos.compare(photo((90, 90, 90)), [photo((90, 90, 90))])
     with Image.open(io.BytesIO(r.buyers[0].cutout)) as cut:
         assert cut.size == (400, 200)  # 얼굴 영역은 잘려 나간다
+
+
+def test_small_pieces_are_removed():
+    mask = np.zeros((400, 400), bool)
+    mask[100:300, 100:300] = mask[10:20, 10:20] = True
+    cleaned = photos._main_parts(mask)
+    assert cleaned[200, 200] and not cleaned[15, 15]
 
 
 def test_wrapped_or_failed(ai, monkeypatch):

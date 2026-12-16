@@ -62,6 +62,32 @@ def garment_group(hint: str) -> str | None:
     return None
 
 
+def _main_parts(mask: np.ndarray) -> np.ndarray:
+    """가장 큰 덩어리의 10%도 안 되는 작은 조각(배경, 손 일부)을 지운다."""
+    step = max(1, max(mask.shape) // 100)  # 줄인 그림에서 계산해 빠르게 찾는다
+    small = mask[::step, ::step]
+    label, sizes = np.zeros(small.shape, int), [0]
+    for start in zip(*np.nonzero(small)):
+        if label[start]:
+            continue
+        label[start], stack, size = len(sizes), [start], 0
+        while stack:
+            y, x = stack.pop()
+            size += 1
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < small.shape[0] and 0 <= nx < small.shape[1] and small[ny, nx] and not label[ny, nx]:
+                    label[ny, nx] = len(sizes)
+                    stack.append((ny, nx))
+        sizes.append(size)
+    keep = np.array(sizes) >= max(sizes) * 0.1
+    main = keep[label] & (label > 0)
+    drop = np.pad(~keep[label] & (label > 0), 1)
+    # 줄이면서 놓친 테두리까지 한 칸 넓혀 지우되, 옷이 있는 칸은 건드리지 않아 윤곽이 매끈하게 남는다
+    drop = (drop | np.roll(drop, 1, 0) | np.roll(drop, -1, 0) | np.roll(drop, 1, 1) | np.roll(drop, -1, 1))[1:-1, 1:-1]
+    area = np.kron(drop & ~main, np.ones((step, step), bool))[: mask.shape[0], : mask.shape[1]]
+    return mask & ~area
+
+
 def cut_out(image: bytes, group: str | None) -> tuple[Photo, str] | None:
     """옷만 오려낸다. 옷이 너무 작거나 없으면 None."""
     with Image.open(io.BytesIO(image)) as opened:
@@ -81,6 +107,7 @@ def cut_out(image: bytes, group: str | None) -> tuple[Photo, str] | None:
     mask = areas[group]
     if mask.mean() < MIN_AREA:
         return None
+    mask = _main_parts(mask)
     rgb = tuple(int(v) for v in np.median(np.asarray(img)[mask], axis=0))
     cut = img.convert("RGBA")
     cut.putalpha(Image.fromarray((mask * 255).astype("uint8")))
