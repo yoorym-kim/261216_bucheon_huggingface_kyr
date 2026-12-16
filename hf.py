@@ -10,9 +10,8 @@ from PIL import Image
 
 load_dotenv()
 
-# 앞 모델이 실패하면 다음 모델로 넘어간다
-VISION_MODELS = ["Qwen/Qwen4-35B-A3B", "google/gemma-4-31B-it"]
-TEXT_MODELS = ["Qwen/Qwen4-35B-A3B", "google/gemma-4-31B-it"]
+MODEL = "Qwen/Qwen4-35B-A3B"  # 이미지 읽기와 글 분석을 맡는 주 모델
+BACKUP_MODEL = "google/gemma-4-31B-it"  # 주 모델이 실패하면 대신 답한다
 CLOTHES_MODEL = "sayeed99/segformer_b3_clothes"  # 사진에서 옷 영역을 찾는 모델
 
 
@@ -47,7 +46,7 @@ def parse_json(text: str) -> dict:
     return data
 
 
-def ask_json(prompt: str, image: bytes | list[bytes] | None = None, max_tokens: int = 3000, models=None) -> dict:
+def ask_json(prompt: str, image: bytes | list[bytes] | None = None, max_tokens: int = 3000) -> dict:
     """질문(과 이미지)을 보내고 JSON 답변을 받는다."""
     content: list[dict] = [{"type": "text", "text": prompt}]
     for one in [image] if isinstance(image, bytes) else image or []:
@@ -55,7 +54,7 @@ def ask_json(prompt: str, image: bytes | list[bytes] | None = None, max_tokens: 
         content.append({"type": "image_url", "image_url": {"url": url}})
     api = client()
     status = None
-    for model in models or (VISION_MODELS if image else TEXT_MODELS):
+    for model in (MODEL, BACKUP_MODEL):
         try:
             res = api.chat.completions.create(
                 model=model,
