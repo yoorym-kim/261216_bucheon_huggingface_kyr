@@ -57,7 +57,7 @@ def test_general_page():
 def test_29cm_page():
     detail = "<p>정전기 방지</p><img src='https://img.example/a.jpg'>"
     rows = (f"31:T{len(detail.encode()):x},{detail}" + '44:{"itemDescriptions":"$31"}\n'
-            + '"userId":"abc***","point":5,"contents":"까슬\\n거려요","x":1')
+            + '"userId":"abc***","point":5,"contents":"까슬\\n거려요","uploadFiles":[{"url":"/next-product/a.jpg"}]')
     page = f"<html><script>self.__next_f.push([1,{json.dumps(rows)}])</script></html>"
     with pytest.raises(CollectError):  # 상품명도 소재도 없으면 상품 페이지로 보지 않는다
         parse_page(page.encode(), "https://www.29cm.co.kr/")
@@ -65,7 +65,8 @@ def test_29cm_page():
     p = parse_page(page.encode(), "https://www.29cm.co.kr/products/1")
     assert p.text == "정전기 방지"
     assert p.image_urls == ["https://img.example/a.jpg"]
-    assert p.reviews == [{"text": "까슬\n거려요", "rating": 5, "source": p.source}]
+    assert p.reviews == [{"text": "까슬\n거려요", "rating": 5, "source": p.source,
+                          "photos": ["https://img.29cm.co.kr/next-product/a.jpg"]}]
 
 
 def test_manual_input():

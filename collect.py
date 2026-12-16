@@ -47,7 +47,7 @@ class Product:
     text: str = ""  # 상세 설명 글
     image_urls: list[str] = field(default_factory=list)  # 상세 설명 이미지
     images: list[bytes] = field(default_factory=list)
-    reviews: list[dict] = field(default_factory=list)  # {"text", "rating", "source"}
+    reviews: list[dict] = field(default_factory=list)  # {"text", "rating", "source", "photos"}
     review_total: int | None = None  # 판매처에 표시된 전체 후기 수
     notes: list[str] = field(default_factory=list)  # 수집하지 못한 것에 대한 안내
 
@@ -278,11 +278,21 @@ def _read_29cm(page: str, p: Product) -> BeautifulSoup:
     data = _next_data(page)
     p.seller = "29CM"
     seen = {r["text"] for r in p.reviews}
-    for point, raw in re.findall(r'"point":(\d+),"contents":("(?:[^"\\]|\\.)*")', data):
-        text = _clean(json.loads(raw))
+    found = list(re.finditer(r'"point":(\d+),"contents":("(?:[^"\\]|\\.)*")', data))
+    for i, m in enumerate(found):
+        text = _clean(json.loads(m[2]))
+        # 다음 후기가 나오기 전까지의 첨부 사진 주소
+        rest = data[m.end() : found[i + 1].start() if i + 1 < len(found) else m.end() + 5000]
+        files = re.search(r'"uploadFiles":\[(.*?)\]', rest)
+        photos = re.findall(r'"url":"(/[^"]+)"', files[1]) if files else []
         if text and text not in seen:  # 작성자 정보는 저장하지 않는다
             seen.add(text)
-            p.reviews.append({"text": text, "rating": int(point), "source": p.source})
+            p.reviews.append({
+                "text": text,
+                "rating": int(m[1]),
+                "source": p.source,
+                "photos": ["https://img.29cm.co.kr" + u for u in photos],
+            })
     return BeautifulSoup(_next_value(data, "itemDescriptions"), "html.parser")
 
 
@@ -371,6 +381,18 @@ def from_url(url: str) -> Product:
     if len(p.image_urls) > MAX_IMAGES:
         p.notes.append(f"상세 이미지 {len(p.image_urls)}장 중 앞뒤 {MAX_IMAGES}장만 확인했어요.")
     return p
+
+
+def review_photos(p: Product, limit: int = 6) -> list[bytes]:
+    """후기에 첨부된 사진을 후기마다 한 장씩 내려받는다. 파일로 저장하지 않고 분석에만 쓴다."""
+    photos = []
+    for url in [r["photos"][0] for r in p.reviews if r.get("photos")][:limit]:
+        try:
+            if photo := load_image(_get(url, MAX_IMAGE_BYTES)[0]):
+                photos.append(photo)
+        except CollectError:
+            continue
+    return photos
 
 
 def split_reviews(text: str) -> list[dict]:
