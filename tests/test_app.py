@@ -54,6 +54,6 @@ def test_example_runs_and_closes_list(monkeypatch):
     monkeypatch.setattr(hf, "ask_json", fake)
     monkeypatch.setattr(collect, "from_url", lambda url: collect.from_input("보풀 걱정 없는 니트\n아크릴 100%", []))
     app = AppTest.from_file("../app.py", default_timeout=30).run()
-    app.button(key="example_니트").click().run()
+    app.button(key="example_스커트").click().run()
     assert not app.exception and "근거 부족" in html(app)
     assert app.session_state["examples_open"] is False

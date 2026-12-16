@@ -12,10 +12,9 @@ ICON = ":material/search_insights:"
 IMAGES = ["jpg", "jpeg", "png", "webp"]
 # 이름, 볼 수 있는 내용, 주소
 EXAMPLES = [
-    ("카디건", "29CM · 광고와 엇갈리는 후기", "https://www.29cm.co.kr/products/4201480"),
-    ("슬랙스", "룩파인 · 이미지 속 광고 문구",
-     "https://www.lookpine.com/product/made-미네뜨-하이웨스트-부츠컷-슬랙스-ver2/5550/category/1/display/2/"),
-    ("니트", "29CM · 별점 5점 속 불만", "https://www.29cm.co.kr/products/4194095"),
+    ("카디건", "광고와 엇갈리는 촉감 후기", "https://www.29cm.co.kr/products/4201480"),
+    ("울 티셔츠", "사진마다 다른 색과 비침", "https://www.29cm.co.kr/products/4201442"),
+    ("스커트", "높은 별점 속 물 빠짐 불만", "https://www.29cm.co.kr/products/4177426"),
 ]
 SUPPORT = """**주소만으로 확인한 쇼핑몰**  
 29CM, 룩파인, 육육걸즈, 핫핑, 인사일런스. 수집을 허용한 다른 쇼핑몰도 시도해 볼 수 있어요.
