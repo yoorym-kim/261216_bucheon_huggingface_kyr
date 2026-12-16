@@ -4,23 +4,25 @@
 >
 > Hugging Face AI 모델을 통해 상품 상세페이지의 광고 문구를 소재, 구매 후기, 사진과 비교하고 근거를 보여주는 쇼핑 상품 검증 웹 서비스입니다.
 
-<img src="images/01_home.png" width="640" alt="CHECKMATE 첫 화면">
-
 "보풀 걱정 없는 프리미엄 니트"라더니 한 번 입고 보풀이 생기고, 별점 5점 후기를 열어 보니 "까끌거려요!"가 적혀 있습니다.
 광고는 자신만만한데, 그 말이 **무엇을 근거로 한 말인지**는 아무도 알려주지 않습니다. 🧐
 
 **CHECKMATE**에 상품 주소를 넣으면 품질 광고 문구를 하나씩 찾아 근거와 맞춰 보고, 어디에서 나온 근거인지 출처까지 함께 보여줍니다.
 
+<!-- 서비스 카드용 대표 화면
+![CHECKMATE 첫 화면](images/01_home.png)
+-->
+
 ### ☘️ Tech Stack
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white)
-![Hugging Face](https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat&logo=huggingface&logoColor=black)
-![BeautifulSoup](https://img.shields.io/badge/BeautifulSoup-34336B?style=flat&logoColor=white)<br/>
-![Qwen](https://img.shields.io/badge/Qwen4-615CED?style=flat&logo=qwen&logoColor=white)
-![Gemma](https://img.shields.io/badge/Gemma_4-4285F4?style=flat&logo=google&logoColor=white)
-![SegFormer](https://img.shields.io/badge/SegFormer-76B900?style=flat&logo=nvidia&logoColor=white)
-![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=claude&logoColor=white)
+<img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white" alt="Streamlit">
+<img src="https://img.shields.io/badge/Hugging_Face-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="Hugging Face">
+<img src="https://img.shields.io/badge/BeautifulSoup-34336B?style=flat&logoColor=white" alt="BeautifulSoup"><br/>
+<img src="https://img.shields.io/badge/Qwen4-615CED?style=flat&logo=qwen&logoColor=white" alt="Qwen">
+<img src="https://img.shields.io/badge/Gemma_4-4285F4?style=flat&logo=google&logoColor=white" alt="Gemma">
+<img src="https://img.shields.io/badge/SegFormer-76B900?style=flat&logo=nvidia&logoColor=white" alt="SegFormer">
+<img src="https://img.shields.io/badge/Claude_Code-D97757?style=flat&logo=claude&logoColor=white" alt="Claude Code">
 
 ## 기능
 
@@ -115,23 +117,104 @@ streamlit run app.py
 
 ```mermaid
 flowchart TD
-    A[상품 주소] --> B{수집이 허용된 페이지?}
-    B -- 아니오 --> C[캡처나 글로 분석 안내]
-    B -- 예 --> D[상품 정보 · 이미지 · 후기 수집]
-    C --> E[캡처 · 글 입력]
-    D --> F[광고 문구와 혼용률 찾기<br/>Qwen4]
-    E --> F
-    D --> G[후기를 불만과 만족으로 분류<br/>Qwen4]
-    D --> H[사진에서 옷만 오리기<br/>SegFormer]
-    H --> I[색조와 밝기 차이 계산<br/>코드]
-    F --> J[광고 문구와 상품 정보 연결<br/>Qwen4]
-    G --> K[5단계 판정<br/>코드 규칙]
-    J --> K
-    M[(소재 일반 지식)] --> K
-    K --> R[리포트]
-    I --> R
-    R -. 다른 곳에서 본 후기 더하기 .-> G
+    subgraph IN[입력]
+        A1[상품 주소]
+        A2[예시 상품 고르기]
+        A3[캡처 · 글 붙여넣기]
+    end
+
+    A1 --> B{수집이 허용된 페이지?}
+    A2 --> B
+    B -- 아니오 --> N[캡처나 글로 분석 안내]
+    N -.-> A3
+    B -- 예 --> C[상품 정보 · 이미지 · 후기 수집]
+
+    subgraph AN[동시에 분석]
+        D[광고 문구와 혼용률 찾기<br/>원단 사진 관찰<br/>Qwen4]
+        E[후기를 불만과 만족으로 분류<br/>Qwen4]
+        F[사진에서 옷만 오려 색 비교<br/>SegFormer + 코드]
+    end
+
+    C --> D
+    C --> E
+    C --> F
+    A3 --> D
+
+    D --> G[광고 문구와 상품 정보 연결<br/>Qwen4]
+    K[(소재 일반 지식)] --> H
+    G --> H[5단계 판정<br/>코드 규칙]
+    E --> H
+
+    subgraph OUT[분석 리포트]
+        R1[상품 정보와 요약]
+        R2[광고 문구 검증]
+        R3[별점 뒤에 숨은 불만]
+        R4[판매자 · 구매자 사진 비교]
+        R5[원단 사진에서 본 모습]
+        R6[구매 전 확인 목록]
+    end
+
+    D --> R1
+    H --> R2
+    H --> R6
+    E --> R3
+    F --> R4
+    D --> R5
+
+    R2 -. 펼쳐 보기 .-> X1[문구가 적힌 원본 이미지]
+    R3 -. 펼쳐 보기 .-> X2[후기 문장 모두 보기]
+    OUT -. 부가 기능 .-> X3[다른 곳에서 본 후기 · 사진 더하기]
+    X3 -. 다시 분석 .-> E
+    X3 -. 다시 분석 .-> F
 ```
+
+<sub>Qwen4가 응답하지 않으면 예비 모델 Gemma 4가 대신 답합니다.</sub>
+
+## 실행 화면
+
+### 시작하기
+
+| 첫 화면 | 예시 상품 고르기 · 분석 진행 상황 |
+|:---:|:---:|
+| <img src="images/01_home.png" width="430" alt="주소 입력창과 기능 소개가 있는 첫 화면"> | <img src="images/02_examples.png" width="430" alt="예시 상품 세 개를 펼친 화면"><br/><img src="images/03_progress.png" width="430" alt="분석 진행 상황을 알려주는 화면"> |
+
+### 분석 리포트
+
+| 상품 정보와 요약 · 구매 전 확인 목록 | 광고 문구 검증 |
+|:---:|:---:|
+| <img src="images/04_product.png" width="430" alt="상품 사진, 가격, 혼용률과 요약 화면"><br/><img src="images/09_checklist.png" width="430" alt="구매 전 확인 목록 화면"> | <img src="images/05_claim.png" width="430" alt="반대 근거와 뒷받침 근거를 좌우로 나눈 화면"> |
+| **별점 뒤에 숨은 불만** | **판매자 사진과 구매자 사진** |
+| <img src="images/06_reviews.png" width="430" alt="별점 높은 후기 속 불만과 항목별 불만, 만족 수 화면"> | <img src="images/07_photos.png" width="430" alt="옷만 오려낸 판매자와 구매자 사진의 색 비교 화면"> |
+
+### 펼쳐서 더 보기
+
+| 후기 문장 모두 보기 | 광고 문구가 적힌 이미지 보기 |
+|:---:|:---:|
+| <img src="images/10_all_reviews.png" width="430" alt="항목별 불만과 만족 후기를 모두 펼친 화면"> | <img src="images/11_claim_image.png" width="430" alt="광고 문구가 적힌 원본 이미지를 펼친 화면"> |
+
+### 부가 기능
+
+| 캡처나 글로 분석 · 다른 곳에서 본 후기 더하기 | 글로 분석한 결과 |
+|:---:|:---:|
+| <img src="images/12_manual_input.png" width="430" alt="상세페이지 내용을 붙여넣은 화면"><br/><img src="images/14_add_reviews.png" width="430" alt="후기와 사진을 더하는 화면"> | <img src="images/13_manual_claim.png" width="430" alt="도톰하다는 광고와 두께감 얇음 표기의 모순을 찾은 화면"> |
+
+| AI가 원단 사진에서 본 모습 |
+|:---:|
+| <img src="images/08_fabric.png" width="600" alt="원단 확대 사진과 눈에 보이는 특징 설명 화면"> |
+
+<sub>화면 속 상품 정보와 사진의 권리는 각 판매자와 작성자에게 있으며, 수업 과제의 실행 예시로만 사용했습니다. 글로 분석한 화면의 문구는 직접 만든 예시입니다.</sub>
+
+## 사용 모델
+
+모두 Hugging Face Inference Providers로 호출합니다.
+
+| 모델 | 쓰는 곳 | 라이선스 |
+|---|---|---|
+| [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) | 이미지 읽기, 광고 문구와 후기 분석, 같은 옷인지 확인 | Apache-2.0 |
+| [`google/gemma-4-31B-it`](https://huggingface.co/google/gemma-4-31B-it) | Qwen4가 응답하지 않을 때 예비 | Apache-2.0 |
+| [`sayeed99/segformer_b3_clothes`](https://huggingface.co/sayeed99/segformer_b3_clothes) | 사진에서 옷 영역 찾기 | MIT |
+
+<sub>참고: 소재 특성은 일반 지식이며, 사진의 색은 조명과 카메라에 따라 달라질 수 있습니다. AI가 분석하므로 같은 상품도 결과가 조금씩 다를 수 있습니다. 지금은 의류에 맞춰져 있고, 다른 판매처의 같은 상품을 찾아 비교하는 기능은 아직 없습니다.</sub>
 
 ## 구현 방식
 
@@ -195,49 +278,3 @@ flowchart TD
 ### 8. 자동 테스트 48개
 
 판정 기준의 경계값, robots.txt 규칙, 지어낸 인용문 제거, 색 계산, 실제 화면 동작을 AI 호출 없이 검사합니다.
-
-## 실행 화면
-
-### 시작하기
-
-| 첫 화면 | 예시 상품 고르기 · 분석 진행 상황 |
-|:---:|:---:|
-| <img src="images/01_home.png" width="430" alt="주소 입력창과 기능 소개가 있는 첫 화면"> | <img src="images/02_examples.png" width="430" alt="예시 상품 세 개를 펼친 화면"><br/><img src="images/03_progress.png" width="430" alt="분석 진행 상황을 알려주는 화면"> |
-
-### 분석 리포트
-
-| 상품 정보와 요약 · 구매 전 확인 목록 | 광고 문구 검증 |
-|:---:|:---:|
-| <img src="images/04_product.png" width="430" alt="상품 사진, 가격, 혼용률과 요약 화면"><br/><img src="images/09_checklist.png" width="430" alt="구매 전 확인 목록 화면"> | <img src="images/05_claim.png" width="430" alt="반대 근거와 뒷받침 근거를 좌우로 나눈 화면"> |
-| **별점 뒤에 숨은 불만** | **판매자 사진과 구매자 사진** |
-| <img src="images/06_reviews.png" width="430" alt="별점 높은 후기 속 불만과 항목별 불만, 만족 수 화면"> | <img src="images/07_photos.png" width="430" alt="옷만 오려낸 판매자와 구매자 사진의 색 비교 화면"> |
-
-### 펼쳐서 더 보기
-
-| 후기 문장 모두 보기 | 광고 문구가 적힌 이미지 보기 |
-|:---:|:---:|
-| <img src="images/10_all_reviews.png" width="430" alt="항목별 불만과 만족 후기를 모두 펼친 화면"> | <img src="images/11_claim_image.png" width="430" alt="광고 문구가 적힌 원본 이미지를 펼친 화면"> |
-
-### 부가 기능
-
-| 캡처나 글로 분석 · 다른 곳에서 본 후기 더하기 | 글로 분석한 결과 |
-|:---:|:---:|
-| <img src="images/12_manual_input.png" width="430" alt="상세페이지 내용을 붙여넣은 화면"><br/><img src="images/14_add_reviews.png" width="430" alt="후기와 사진을 더하는 화면"> | <img src="images/13_manual_claim.png" width="430" alt="도톰하다는 광고와 두께감 얇음 표기의 모순을 찾은 화면"> |
-
-| AI가 원단 사진에서 본 모습 |
-|:---:|
-| <img src="images/08_fabric.png" width="600" alt="원단 확대 사진과 눈에 보이는 특징 설명 화면"> |
-
-<sub>화면 속 상품 정보와 사진의 권리는 각 판매자와 작성자에게 있으며, 수업 과제의 실행 예시로만 사용했습니다. 글로 분석한 화면의 문구는 직접 만든 예시입니다.</sub>
-
-## 사용 모델
-
-모두 Hugging Face Inference Providers로 호출합니다.
-
-| 모델 | 쓰는 곳 | 라이선스 |
-|---|---|---|
-| [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) | 이미지 읽기, 광고 문구와 후기 분석, 같은 옷인지 확인 | Apache-2.0 |
-| [`google/gemma-4-31B-it`](https://huggingface.co/google/gemma-4-31B-it) | Qwen4가 응답하지 않을 때 예비 | Apache-2.0 |
-| [`sayeed99/segformer_b3_clothes`](https://huggingface.co/sayeed99/segformer_b3_clothes) | 사진에서 옷 영역 찾기 | MIT |
-
-<sub>참고: 소재 특성은 일반 지식이며, 사진의 색은 조명과 카메라에 따라 달라질 수 있습니다. AI가 분석하므로 같은 상품도 결과가 조금씩 다를 수 있습니다. 지금은 의류에 맞춰져 있고, 다른 판매처의 같은 상품을 찾아 비교하는 기능은 아직 없습니다.</sub>
